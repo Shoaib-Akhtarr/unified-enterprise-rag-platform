@@ -1,0 +1,42 @@
+{
+  "ml_router_cv_accuracy": 0.9374,
+  "ml_router_cv_macro_f1": 0.9384,
+  "e2e_routing_accuracy": 1.0,
+  "e2e_cases": [
+    {
+      "query": "What is the aggregate liability cap and Delaware governing law?",
+      "expected_engine": "LEGAL_CUAD",
+      "routed_engine": "LEGAL_CUAD",
+      "correct": true,
+      "latency_ms": 56.72
+    },
+    {
+      "query": "What was Data Center revenue in FY2026 and YoY growth from FY2025?",
+      "expected_engine": "FINQA_TABLE",
+      "routed_engine": "FINQA_TABLE",
+      "correct": true,
+      "latency_ms": 3.28
+    },
+    {
+      "query": "How does Carl Zeiss SMT affect Microsoft Azure?",
+      "expected_engine": "GRAPH_SEC_10K",
+      "routed_engine": "GRAPH_SEC_10K",
+      "correct": true,
+      "latency_ms": 4.05
+    },
+    {
+      "query": "What are the global systemic semiconductor chokepoints?",
+      "expected_engine": "GRAPH_SEC_10K",
+      "routed_engine": "GRAPH_SEC_10K",
+      "correct": true,
+      "latency_ms": 2.51
+    },
+    {
+      "query": "Who chairs the HSM encryption quorum for BioNova VALOR-2?",
+      "expected_engine": "CRAG_MULTIHOP",
+      "routed_engine": "CRAG_MULTIHOP",
+      "correct": true,
+      "latency_ms": 76.47
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import sys
 import os
 import time
+import joblib
 import importlib.util
 from typing import Dict, Any
 
@@ -65,8 +66,19 @@ class UnifiedAdaptiveRouter:
         self.cuad_harness = _eval_mod.RAGEvaluationHarness(
             os.path.join(DESKTOP, "rag-evaluation-benchmark-harness", "data", "cuad_legal_corpus.json")
         )
+        router_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "artifacts",
+            "intent_router.joblib",
+        )
+        self.ml_router = joblib.load(router_path) if os.path.exists(router_path) else None
 
     def classify_intent(self, query: str) -> str:
+        if self.ml_router is not None:
+            probs = self.ml_router.predict_proba([query])[0]
+            best_idx = int(probs.argmax())
+            if float(probs[best_idx]) >= 0.45:
+                return str(self.ml_router.classes_[best_idx])
         q = query.lower()
         if any(w in q for w in ["liability", "non-compete", "delaware", "termination", "assign", "msa", "agreement", "clause"]):
             return "LEGAL_CUAD"
