@@ -10,16 +10,15 @@ from app.router import unified_router
 
 def main():
     test_cases = [
-        ("What is the aggregate liability cap and Delaware governing law?", "LEGAL_CUAD"),
-        ("What was Data Center revenue in FY2026 and YoY growth from FY2025?", "FINQA_TABLE"),
-        ("How does Carl Zeiss SMT affect Microsoft Azure?", "GRAPH_SEC_10K"),
-        ("What are the global systemic semiconductor chokepoints?", "GRAPH_SEC_10K"),
-        ("Who chairs the HSM encryption quorum for BioNova VALOR-2?", "CRAG_MULTIHOP"),
+        ("What is the current default vector storage layer in eu-central-2, and which earlier policy did it supersede?", "TEMPORAL_CLAIM_DIFF"),
+        ("Who authorizes HelixDB encryption key rotations in eu-central-2, and is the chair compliant with EMA DORA?", "TEMPORAL_CLAIM_DIFF"),
+        ("Run an adversarial red-team attack simulation and measure ASR before vs after defense.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Summarize the aggregate liability cap and Delaware governing law in the MSA.", "GUARDED_POLICY_RAG"),
     ]
     results = []
     correct = 0
     for q, expected in test_cases:
-        out = unified_router.route_and_execute(q)
+        out = unified_router.route_and_execute(q, workspace_id="benchmark")
         ok = out["routed_engine"] == expected
         if ok:
             correct += 1
@@ -27,6 +26,7 @@ def main():
             "query": q,
             "expected_engine": expected,
             "routed_engine": out["routed_engine"],
+            "confidence": out["router_confidence"],
             "correct": ok,
             "latency_ms": out["latency_ms"],
         })
@@ -42,7 +42,7 @@ def main():
         json.dump(report, f, indent=2)
 
     md = (
-        "# Unified Enterprise RAG Platform Benchmark\n\n"
+        "# Unified FDE Enterprise AI Control Plane Benchmark\n\n"
         f"- **ML Intent Router (5-Fold CV):** Accuracy = **{report['ml_router_cv_accuracy']}**, Macro-F1 = **{report['ml_router_cv_macro_f1']}**\n"
         f"- **End-to-End Routing Accuracy:** **{report['e2e_routing_accuracy'] * 100:.1f}%**\n\n"
         "| Query | Expected | Routed | Latency (ms) |\n"

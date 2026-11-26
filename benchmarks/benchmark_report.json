@@ -1,42 +1,39 @@
 {
-  "ml_router_cv_accuracy": 0.9374,
-  "ml_router_cv_macro_f1": 0.9384,
+  "ml_router_cv_accuracy": 0.9,
+  "ml_router_cv_macro_f1": 0.8933,
   "e2e_routing_accuracy": 1.0,
   "e2e_cases": [
     {
-      "query": "What is the aggregate liability cap and Delaware governing law?",
-      "expected_engine": "LEGAL_CUAD",
-      "routed_engine": "LEGAL_CUAD",
+      "query": "What is the current default vector storage layer in eu-central-2, and which earlier policy did it supersede?",
+      "expected_engine": "TEMPORAL_CLAIM_DIFF",
+      "routed_engine": "TEMPORAL_CLAIM_DIFF",
+      "confidence": 0.696,
       "correct": true,
-      "latency_ms": 56.72
+      "latency_ms": 139.57
     },
     {
-      "query": "What was Data Center revenue in FY2026 and YoY growth from FY2025?",
-      "expected_engine": "FINQA_TABLE",
-      "routed_engine": "FINQA_TABLE",
+      "query": "Who authorizes HelixDB encryption key rotations in eu-central-2, and is the chair compliant with EMA DORA?",
+      "expected_engine": "TEMPORAL_CLAIM_DIFF",
+      "routed_engine": "TEMPORAL_CLAIM_DIFF",
+      "confidence": 0.7236,
       "correct": true,
-      "latency_ms": 3.28
+      "latency_ms": 161.2
     },
     {
-      "query": "How does Carl Zeiss SMT affect Microsoft Azure?",
-      "expected_engine": "GRAPH_SEC_10K",
-      "routed_engine": "GRAPH_SEC_10K",
+      "query": "Run an adversarial red-team attack simulation and measure ASR before vs after defense.",
+      "expected_engine": "ADVERSARIAL_REDTEAM_AUDIT",
+      "routed_engine": "ADVERSARIAL_REDTEAM_AUDIT",
+      "confidence": 0.7092,
       "correct": true,
-      "latency_ms": 4.05
+      "latency_ms": 489.7
     },
     {
-      "query": "What are the global systemic semiconductor chokepoints?",
-      "expected_engine": "GRAPH_SEC_10K",
-      "routed_engine": "GRAPH_SEC_10K",
+      "query": "Summarize the aggregate liability cap and Delaware governing law in the MSA.",
+      "expected_engine": "GUARDED_POLICY_RAG",
+      "routed_engine": "GUARDED_POLICY_RAG",
+      "confidence": 0.6707,
       "correct": true,
-      "latency_ms": 2.51
-    },
-    {
-      "query": "Who chairs the HSM encryption quorum for BioNova VALOR-2?",
-      "expected_engine": "CRAG_MULTIHOP",
-      "routed_engine": "CRAG_MULTIHOP",
-      "correct": true,
-      "latency_ms": 76.47
+      "latency_ms": 167.84
     }
   ]
 }

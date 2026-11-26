@@ -1,79 +1,62 @@
 {
-  "model": "TfidfVectorizer + Multinomial LogisticRegression",
-  "total_labeled_queries": 96,
+  "model": "TfidfVectorizer + Multinomial LogisticRegression FDE Control Plane Router",
+  "total_labeled_queries": 30,
   "classes": [
-    "CRAG_MULTIHOP",
-    "FINQA_TABLE",
-    "GRAPH_SEC_10K",
-    "LEGAL_CUAD"
+    "ADVERSARIAL_REDTEAM_AUDIT",
+    "GUARDED_POLICY_RAG",
+    "TEMPORAL_CLAIM_DIFF"
   ],
-  "cv_5fold_accuracy_mean": 0.9374,
-  "cv_5fold_macro_f1_mean": 0.9384,
+  "cv_5fold_accuracy_mean": 0.9,
+  "cv_5fold_macro_f1_mean": 0.8933,
   "train_accuracy": 1.0,
-  "train_macro_f1": 1.0,
   "confusion_matrix": [
     [
-      20,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      24,
+      10,
       0,
       0
     ],
     [
       0,
-      0,
-      24,
+      10,
       0
     ],
     [
       0,
       0,
-      0,
-      28
+      10
     ]
   ],
   "classification_report": {
-    "CRAG_MULTIHOP": {
+    "ADVERSARIAL_REDTEAM_AUDIT": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 20.0
+      "support": 10.0
     },
-    "FINQA_TABLE": {
+    "GUARDED_POLICY_RAG": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 24.0
+      "support": 10.0
     },
-    "GRAPH_SEC_10K": {
+    "TEMPORAL_CLAIM_DIFF": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 24.0
-    },
-    "LEGAL_CUAD": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 28.0
+      "support": 10.0
     },
     "accuracy": 1.0,
     "macro avg": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 96.0
+      "support": 30.0
     },
     "weighted avg": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 96.0
+      "support": 30.0
     }
   },
   "artifact_path": "artifacts/intent_router.joblib"

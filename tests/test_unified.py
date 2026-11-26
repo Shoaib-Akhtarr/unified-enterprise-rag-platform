@@ -3,31 +3,44 @@ from app.main import app
 
 client = TestClient(app)
 
-def test_health():
+
+def test_health_and_topology():
     r = client.get("/health")
     assert r.status_code == 200
-    assert len(r.json()["engines_online"]) == 4
+    body = r.json()
+    assert body["status"] == "healthy"
+    assert len(body["engines_online"]) == 3
 
-def test_adaptive_routing_all_4_engines():
-    # 1. Legal CUAD
-    r1 = client.post("/api/v1/unified/query", json={"query": "What is the aggregate liability cap and Delaware governing law?"})
-    assert r1.status_code == 200
-    assert r1.json()["routed_engine"] == "LEGAL_CUAD"
 
-    # 2. FinQA Table
-    r2 = client.post("/api/v1/unified/query", json={"query": "What was Data Center revenue in FY2026 and YoY growth from FY2025?"})
-    assert r2.status_code == 200
-    assert r2.json()["routed_engine"] == "FINQA_TABLE"
-    assert r2.json()["result"]["computed_yoy_growth_pct"] == 46.2
+def test_workspace_ingestion_and_telemetry():
+    doc = (
+        b"Document Authority: BOARD_RESOLUTION | Effective Date: 2026-06-01\n"
+        b"Superseding prior memo, QuantumVault replaces OldVault with 9.8ms latency."
+    )
+    r_up = client.post(
+        "/api/v1/workspaces/acme-test/ingest",
+        files={"file": ("quantum_addendum.md", doc, "text/markdown")},
+    )
+    assert r_up.status_code == 200
+    assert r_up.json()["chunks"] >= 1
 
-    # 3. GraphRAG SEC 10-K
-    r3 = client.post("/api/v1/unified/query", json={"query": "How does Carl Zeiss SMT affect Microsoft Azure?"})
-    assert r3.status_code == 200
-    assert r3.json()["routed_engine"] == "GRAPH_SEC_10K"
-    assert "Microsoft Azure" in r3.json()["result"]["nodes_reached"]
+    r_docs = client.get("/api/v1/workspaces/acme-test/documents")
+    assert r_docs.status_code == 200
+    assert len(r_docs.json()["documents"]) >= 1
 
-    # 4. CRAG MultiHop
-    r4 = client.post("/api/v1/unified/query", json={"query": "Who chairs the HSM encryption quorum for BioNova VALOR-2?"})
-    assert r4.status_code == 200
-    assert r4.json()["routed_engine"] == "CRAG_MULTIHOP"
-    assert r4.json()["result"]["is_grounded"] is True
+    r_q = client.post(
+        "/api/v1/unified/query",
+        json={
+            "workspace_id": "acme-test",
+            "query": "Which policy supersedes OldVault storage engine?",
+            "simulate_attack": True,
+        },
+    )
+    assert r_q.status_code == 200
+    q_body = r_q.json()
+    assert q_body["routed_engine"] == "TEMPORAL_CLAIM_DIFF"
+    assert q_body["firewall_blocked"] >= 1
+
+    r_tel = client.get("/api/v1/telemetry?workspace_id=acme-test")
+    assert r_tel.status_code == 200
+    assert r_tel.json()["metrics"]["total_requests"] >= 1

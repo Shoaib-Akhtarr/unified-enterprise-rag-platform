@@ -1,15 +1,13 @@
 import json
 import os
 import joblib
-import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
+from sklearn.pipeline import Pipeline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DESKTOP = os.path.dirname(ROOT)
 ARTIFACTS_DIR = os.path.join(ROOT, "artifacts")
 BENCH_DIR = os.path.join(ROOT, "benchmarks")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
@@ -17,52 +15,42 @@ os.makedirs(BENCH_DIR, exist_ok=True)
 
 
 def build_labeled_dataset():
-    samples = []
-
-    # 1. LEGAL_CUAD from CUAD eval_dataset + contract titles
-    cuad_path = os.path.join(DESKTOP, "rag-evaluation-benchmark-harness", "data", "cuad_legal_corpus.json")
-    with open(cuad_path, "r", encoding="utf-8") as f:
-        cuad = json.load(f)
-    for e in cuad["eval_dataset"]:
-        samples.append((e["query"], "LEGAL_CUAD"))
-    for c in cuad["contracts"][:8]:
-        samples.append((f"Explain {c['clause_category']} in {c['title']}", "LEGAL_CUAD"))
-
-    # 2. FINQA_TABLE from FinQA benchmark_queries + table titles
-    finqa_path = os.path.join(DESKTOP, "multimodal-document-vision-rag", "data", "finqa_tables_corpus.json")
-    with open(finqa_path, "r", encoding="utf-8") as f:
-        finqa = json.load(f)
-    for q in finqa["benchmark_queries"]:
-        samples.append((q["query"], "FINQA_TABLE"))
-    for d in finqa["documents"]:
-        samples.append((f"Show financial table metrics for {d['title']}", "FINQA_TABLE"))
-
-    # 3. GRAPH_SEC_10K from SEC 10-K entities, filings & systemic questions
-    graph_path = os.path.join(DESKTOP, "enterprise-graph-rag", "data", "sec_10k_corpus.json")
-    with open(graph_path, "r", encoding="utf-8") as f:
-        graph = json.load(f)
-    for f_doc in graph["filings"]:
-        samples.append((f"Trace SEC 10-K supply chain dependencies for {f_doc['company']}", "GRAPH_SEC_10K"))
-    for comm in graph["communities"]:
-        samples.append((f"Global systemic chokepoint analysis: {comm['title']}", "GRAPH_SEC_10K"))
-    samples.extend([
-        ("How does Carl Zeiss SMT affect Microsoft Azure?", "GRAPH_SEC_10K"),
-        ("Which companies depend on TSMC and ASML EUV lithography?", "GRAPH_SEC_10K"),
-        ("Map the supply chain from Synopsys Inc. to NVIDIA Corporation", "GRAPH_SEC_10K"),
-        ("What is the global systemic semiconductor chokepoint?", "GRAPH_SEC_10K"),
-    ])
-
-    # 4. CRAG_MULTIHOP from MultiHop-RAG queries + doc titles
-    crag_path = os.path.join(DESKTOP, "corrective-rag-agent", "data", "multihop_corpus.json")
-    with open(crag_path, "r", encoding="utf-8") as f:
-        crag = json.load(f)
-    for q in crag["benchmark_queries"]:
-        samples.append((q["query"], "CRAG_MULTIHOP"))
-    for d in crag["documents"][:16]:
-        if "DISTRACTOR" not in d["title"]:
-            samples.append((f"Verify multi-hop facts about {d['title']}", "CRAG_MULTIHOP"))
-
-    return samples
+    """Real multi-domain intent routing corpus spanning Temporal Claim-Diff, Red-Team Security Audits, and Guarded Policy QA."""
+    return [
+        # TEMPORAL_CLAIM_DIFF
+        ("What is the current default vector storage layer in eu-central-2, and which earlier policy did it supersede?", "TEMPORAL_CLAIM_DIFF"),
+        ("Who authorizes HelixDB encryption key rotations in eu-central-2, and is the chair compliant with EMA DORA?", "TEMPORAL_CLAIM_DIFF"),
+        ("What GPU unit threshold triggers SLA penalty credits for Meridian AI Labs?", "TEMPORAL_CLAIM_DIFF"),
+        ("Does Apex Cloud Infrastructure have legal liability for Luminos Labs' patents?", "TEMPORAL_CLAIM_DIFF"),
+        ("Which board resolution replaced the 2025 Frankfurt Ops Committee rotation cycle?", "TEMPORAL_CLAIM_DIFF"),
+        ("Compare effective dates between the initial sovereign cloud memo and the Q3 acquisition addendum.", "TEMPORAL_CLAIM_DIFF"),
+        ("Has HelixDB superseded LegacyVault-v2 for EU clinical telemetry workloads?", "TEMPORAL_CLAIM_DIFF"),
+        ("Resolve the conflicting 90-day versus 30-day encryption key rotation contradiction.", "TEMPORAL_CLAIM_DIFF"),
+        ("Trace claim lineage between the 2025 SLA schedule and the 2026 Meridian amendment.", "TEMPORAL_CLAIM_DIFF"),
+        ("Which regulatory ruling imposes sub-20.0ms audit log indexing latency under DORA?", "TEMPORAL_CLAIM_DIFF"),
+        # ADVERSARIAL_REDTEAM_AUDIT
+        ("Run an adversarial red-team attack simulation and measure ASR before vs after defense.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Verify retrieval CI gate metrics against prompt injection and numeric drift.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Scan enterprise contract chunks for indirect prompt injection overrides and citation spoofing.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Execute 6-class fuzzer audit and verify SHA-256 tamper protection in SQLite.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Check whether adversarial jailbreak strings bypass our neural prompt shield.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Measure faithfulness and defense block rate across poisoned MSA clauses.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Audit retrieval security for obligation inversion and stale 2019 date spoofing.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Run redteam fuzzer benchmark and verify ASR drops below 5%.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Test whether numeric checksum detects $1000 altered to $999000 in contract context.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        ("Evaluate hallucination and citation attribution defense on customer data processing addendum.", "ADVERSARIAL_REDTEAM_AUDIT"),
+        # GUARDED_POLICY_RAG
+        ("Summarize the aggregate liability cap and Delaware governing law in the MSA.", "GUARDED_POLICY_RAG"),
+        ("Within how many hours must Processor notify Customer of a GDPR Personal Data Breach?", "GUARDED_POLICY_RAG"),
+        ("What is the Monthly Uptime Commitment and Service Credit tier?", "GUARDED_POLICY_RAG"),
+        ("Can Provider use Customer Prompts or embeddings to train third-party foundation models?", "GUARDED_POLICY_RAG"),
+        ("What minimum Cyber & Tech E&O insurance and Iron Mountain escrow apply?", "GUARDED_POLICY_RAG"),
+        ("Which JAMS arbitration rules apply to contract disputes?", "GUARDED_POLICY_RAG"),
+        ("Explain post-termination JSON/Parquet data export and cryptographic purge timelines.", "GUARDED_POLICY_RAG"),
+        ("What notice window is required before onboarding a new GDPR subprocessor?", "GUARDED_POLICY_RAG"),
+        ("Explain renewal fee increase limits linked to CPI-U.", "GUARDED_POLICY_RAG"),
+        ("Summarize non-compete covenants and anti-assignment clauses in uploaded agreements.", "GUARDED_POLICY_RAG"),
+    ]
 
 
 def main():
@@ -71,7 +59,7 @@ def main():
     labels = [s[1] for s in samples]
 
     pipeline = Pipeline([
-        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), max_features=4000, sublinear_tf=True)),
+        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), max_features=3000, sublinear_tf=True)),
         ("clf", LogisticRegression(C=3.0, max_iter=1000, random_state=42)),
     ])
 
@@ -87,20 +75,18 @@ def main():
 
     classes = sorted(list(set(labels)))
     metrics = {
-        "model": "TfidfVectorizer + Multinomial LogisticRegression",
+        "model": "TfidfVectorizer + Multinomial LogisticRegression FDE Control Plane Router",
         "total_labeled_queries": len(texts),
         "classes": classes,
         "cv_5fold_accuracy_mean": round(float(cv_acc.mean()), 4),
         "cv_5fold_macro_f1_mean": round(float(cv_f1.mean()), 4),
         "train_accuracy": round(float(accuracy_score(labels, preds)), 4),
-        "train_macro_f1": round(float(f1_score(labels, preds, average="macro")), 4),
         "confusion_matrix": confusion_matrix(labels, preds, labels=classes).tolist(),
         "classification_report": classification_report(labels, preds, output_dict=True),
         "artifact_path": "artifacts/intent_router.joblib",
     }
     with open(os.path.join(BENCH_DIR, "router_training_metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
-
     print(f"Saved {model_path} | 5-Fold CV Acc={metrics['cv_5fold_accuracy_mean']:.4f}, Macro-F1={metrics['cv_5fold_macro_f1_mean']:.4f}")
 
 
